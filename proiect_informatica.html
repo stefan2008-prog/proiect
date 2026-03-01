@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Proiect Informatică</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0e0e12; --surface: #16161d; --card: #1e1e28;
+      --accent: #e8c97e; --accent2: #7eb8e8;
+      --text: #e8e8f0; --muted: #8888aa; --border: #2e2e3e;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Source Sans 3', sans-serif; font-weight: 300; min-height: 100vh; display: flex; flex-direction: column; line-height: 1.7; }
+
+    .page { display: none; flex-direction: column; min-height: 100vh; animation: fadeIn 0.4s ease; }
+    .page.active { display: flex; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(14,14,18,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 2.5rem; height: 60px; }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--accent); cursor: pointer; }
+    .nav-back { background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 18px; border-radius: 6px; cursor: pointer; font-family: 'Source Sans 3', sans-serif; font-size: 0.85rem; transition: all 0.2s; }
+    .nav-back:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* HOME */
+    .home-hero { text-align: center; padding: 80px 2rem 50px; }
+    .home-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.15; margin-bottom: 1rem; }
+    .home-hero p { color: var(--muted); font-size: 1rem; max-width: 500px; margin: 0 auto; }
+
+    .section-label { text-align: center; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin: 3rem 0 1.5rem; }
+    .section-label span { border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; padding: 0 2.5rem 3rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+    .card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 12px 40px rgba(232,201,126,0.1); }
+    .card-img { width: 100%; height: 160px; object-fit: cover; display: block; filter: brightness(0.8); transition: filter 0.3s; }
+    .card:hover .card-img { filter: brightness(1); }
+    .card-body { padding: 1.4rem; }
+    .card-type { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent2); margin-bottom: 0.5rem; }
+    .card.studiu .card-type { color: var(--accent); }
+    .card-body h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; line-height: 1.3; margin-bottom: 0.6rem; }
+    .card-body p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+    .card-arrow { display: inline-flex; align-items: center; gap: 6px; margin-top: 1.1rem; font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+
+    /* QUIZ CARDS on home */
+    .quiz-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; padding: 0 2.5rem 4rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+    .quiz-home-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem 1.6rem; cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; display: flex; align-items: center; gap: 1.1rem; }
+    .quiz-home-card:hover { transform: translateY(-4px); border-color: var(--accent2); box-shadow: 0 8px 30px rgba(126,184,232,0.1); }
+    .quiz-home-card .qicon { font-size: 1.8rem; }
+    .quiz-home-card h4 { font-family: 'Playfair Display', serif; font-size: 1rem; margin-bottom: 3px; }
+    .quiz-home-card p { color: var(--muted); font-size: 0.78rem; }
+
+    /* INNER PAGES */
+    .inner-hero { padding: 60px 2.5rem 40px; max-width: 900px; margin: 0 auto; width: 100%; }
+    .inner-hero .tag { display: inline-block; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent2); border: 1px solid var(--accent2); padding: 3px 12px; border-radius: 20px; margin-bottom: 1.2rem; }
+    .inner-hero.studiu .tag { color: var(--accent); border-color: var(--accent); }
+    .inner-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.2; margin-bottom: 1rem; }
+    .inner-hero .lead { color: var(--muted); font-size: 1.05rem; line-height: 1.7; max-width: 680px; }
+
+    .content-wrap { max-width: 900px; margin: 0 auto; padding: 0 2.5rem 5rem; width: 100%; flex: 1; }
+    .featured-img { width: 100%; border-radius: 12px; margin: 0 0 2.5rem; object-fit: cover; height: 280px; display: block; border: 1px solid var(--border); }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 2.5rem; }
+    .info-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.3rem; }
+    .info-box .icon { font-size: 1.4rem; margin-bottom: 0.6rem; }
+    .info-box h4 { font-family: 'Playfair Display', serif; font-size: 1rem; margin-bottom: 0.4rem; }
+    .info-box p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    @media(max-width:700px){ .two-col { grid-template-columns: 1fr; } }
+
+    .section-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin: 2.5rem 0 1.2rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .prose { color: var(--muted); font-size: 0.93rem; line-height: 1.8; margin-bottom: 1.5rem; }
+    .prose strong { color: var(--text); }
+
+    .timeline { list-style: none; position: relative; padding-left: 1.5rem; margin-bottom: 2.5rem; }
+    .timeline::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 0; width: 2px; background: var(--border); }
+    .timeline li { position: relative; margin-bottom: 1.6rem; padding-left: 1.2rem; }
+    .timeline li::before { content: ''; position: absolute; left: -1.62rem; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+    .timeline li .year { font-size: 0.75rem; color: var(--accent); font-weight: 600; letter-spacing: 0.1em; margin-bottom: 2px; }
+    .timeline li p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; }
+    .timeline li strong { color: var(--text); }
+
+    .compare-table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; font-size: 0.88rem; }
+    .compare-table th { background: var(--card); color: var(--accent); text-align: left; padding: 10px 14px; border-bottom: 2px solid var(--border); font-family: 'Playfair Display', serif; font-size: 0.95rem; }
+    .compare-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .compare-table td:first-child { color: var(--text); font-weight: 600; }
+
+    .highlight-box { background: linear-gradient(135deg, rgba(232,201,126,0.08), rgba(126,184,232,0.05)); border: 1px solid rgba(232,201,126,0.25); border-radius: 10px; padding: 1.5rem; margin-bottom: 2rem; }
+    .highlight-box p { color: var(--text); font-size: 0.92rem; line-height: 1.8; }
+
+    .stat-row { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .stat-box { flex: 1; min-width: 130px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem; text-align: center; }
+    .stat-box .num { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--accent); }
+    .stat-box .label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── QUIZ PAGE ── */
+    .quiz-page-wrap { max-width: 700px; margin: 0 auto; padding: 2rem 2.5rem 5rem; width: 100%; flex: 1; }
+
+    .quiz-header { margin-bottom: 2rem; }
+    .quiz-header h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .progress-bar-bg { background: var(--card); border-radius: 99px; height: 6px; margin-bottom: 0.5rem; }
+    .progress-bar-fill { background: var(--accent); height: 6px; border-radius: 99px; transition: width 0.4s ease; }
+    .progress-text { font-size: 0.78rem; color: var(--muted); }
+
+    .question-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; margin-bottom: 1.5rem; }
+    .question-card h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; line-height: 1.55; margin-bottom: 1.5rem; }
+
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .opt-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 12px 18px; border-radius: 9px; text-align: left; cursor: pointer; font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem; line-height: 1.5; transition: all 0.18s; width: 100%; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent2); background: rgba(126,184,232,0.07); }
+    .opt-btn.correct { border-color: #6ecf8a !important; background: rgba(110,207,138,0.12) !important; color: #6ecf8a !important; }
+    .opt-btn.wrong { border-color: #e87e7e !important; background: rgba(232,126,126,0.10) !important; color: #e87e7e !important; }
+    .opt-btn:disabled { cursor: default; opacity: 0.8; }
+
+    .feedback-msg { margin-top: 1rem; padding: 0.8rem 1.1rem; border-radius: 8px; font-size: 0.88rem; line-height: 1.6; display: none; }
+    .feedback-msg.correct { background: rgba(110,207,138,0.1); color: #6ecf8a; display: block; }
+    .feedback-msg.wrong { background: rgba(232,126,126,0.08); color: #e8a07e; display: block; }
+
+    .next-wrap { text-align: right; margin-top: 1.2rem; }
+    .btn-next { background: var(--accent); color: #0e0e12; border: none; padding: 10px 26px; border-radius: 8px; font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; display: none; }
+    .btn-next:hover { opacity: 0.85; }
+
+    /* RESULTS */
+    .quiz-results { text-align: center; padding: 3rem 1rem; display: none; }
+    .score-circle { width: 140px; height: 140px; border-radius: 50%; border: 4px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+    .score-circle .big-num { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--accent); line-height: 1; }
+    .score-circle .small-label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .result-msg { color: var(--muted); font-size: 1rem; margin-bottom: 2rem; max-width: 400px; margin-left: auto; margin-right: auto; }
+    .result-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-outline { background: none; border: 1px solid var(--border); color: var(--muted); padding: 10px 22px; border-radius: 8px; font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0e0e12; border: none; padding: 10px 26px; border-radius: 8px; font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+    .btn-primary:hover { opacity: 0.85; }
+
+    footer { border-top: 1px solid var(--border); padding: 1.5rem 2.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    footer p { color: var(--muted); font-size: 0.82rem; }
+    footer .brand { font-family: 'Playfair Display', serif; color: var(--accent); font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HOME ══════════ -->
+<div class="page active" id="home">
+  <nav><span class="nav-logo">Informatică · XI</span></nav>
+  <div class="home-hero">
+    <h1>STRUCTURA CALCULATORULUI<br/>ȘI REȚELE DE CALCULATOARE</h1>
+    <p>Două proiecte și două studii de caz despre evoluția calculatoarelor, internetului, procesoarelor și rețelelor moderne.</p>
+  </div>
+
+  <div class="section-label"><span>Proiecte</span></div>
+  <div class="cards-grid">
+    <div class="card" onclick="showPage('internet')">
+      <img class="card-img" src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=80" alt="Internet"/>
+      <div class="card-body">
+        <div class="card-type">Proiect 1</div>
+        <h3>Evoluția Internetului</h3>
+        <p>De la ARPANET la web-ul modern — istoria rețelei care a schimbat lumea în mai puțin de 60 de ani.</p>
+        <div class="card-arrow">Explorează →</div>
+      </div>
+    </div>
+    <div class="card" onclick="showPage('cpu')">
+      <img class="card-img" src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=600&q=80" alt="CPU"/>
+      <div class="card-body">
+        <div class="card-type">Proiect 2</div>
+        <h3>Microprocesoarele</h3>
+        <p>Inima fiecărui calculator — cum funcționează, cum sunt construite și cum au evoluat în 50 de ani.</p>
+        <div class="card-arrow">Explorează →</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label"><span>Studii de caz</span></div>
+  <div class="cards-grid">
+    <div class="card studiu" onclick="showPage('calc')">
+      <img class="card-img" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&q=80" alt="Calculatoare"/>
+      <div class="card-body">
+        <div class="card-type">Studiu de caz 1</div>
+        <h3>Calculatoare universale vs. dedicate</h3>
+        <p>Diferențele esențiale între calculatoarele de uz general și cele specializate pentru o singură funcție.</p>
+        <div class="card-arrow">Citește →</div>
+      </div>
+    </div>
+    <div class="card studiu" onclick="showPage('media')">
+      <img class="card-img" src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600&q=80" alt="Comunicatii"/>
+      <div class="card-body">
+        <div class="card-type">Studiu de caz 2</div>
+        <h3>Performanțele mediilor de comunicație</h3>
+        <p>Cablu, fibră optică și canal radio — o analiză comparativă a vitezei, costului și fiabilității.</p>
+        <div class="card-arrow">Citește →</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label"><span>Quizuri</span></div>
+  <div class="quiz-cards-grid">
+    <div class="quiz-home-card" onclick="initQuiz('q_internet')">
+      <div class="qicon">🌐</div>
+      <div><h4>Evoluția Internetului</h4><p>10 întrebări · testează-ți cunoștințele</p></div>
+    </div>
+    <div class="quiz-home-card" onclick="initQuiz('q_cpu')">
+      <div class="qicon">⚙️</div>
+      <div><h4>Microprocesoare</h4><p>10 întrebări · testează-ți cunoștințele</p></div>
+    </div>
+    <div class="quiz-home-card" onclick="initQuiz('q_calc')">
+      <div class="qicon">🖥️</div>
+      <div><h4>Calculatoare universale vs. dedicate</h4><p>10 întrebări · testează-ți cunoștințele</p></div>
+    </div>
+    <div class="quiz-home-card" onclick="initQuiz('q_media')">
+      <div class="qicon">📡</div>
+      <div><h4>Medii de comunicație</h4><p>10 întrebări · testează-ți cunoștințele</p></div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="brand">Stefan Echim</span>
+    <p>Clasa XI Real · Informatică</p>
+  </footer>
+</div>
+
+<!-- ══════════ PROIECT 1: INTERNET ══════════ -->
+<div class="page" id="internet">
+  <nav>
+    <span class="nav-logo">Informatică · XI</span>
+    <button class="nav-back" onclick="showPage('home')">← Înapoi</button>
+  </nav>
+  <div class="inner-hero">
+    <span class="tag">Proiect 1</span>
+    <h1>Evoluția Internetului</h1>
+    <p class="lead">Internetul a pornit ca un proiect militar secret și a ajuns să conecteze peste jumătate din populația globului. Este cea mai importantă invenție a secolului XX.</p>
+  </div>
+  <div class="content-wrap">
+    <img class="featured-img" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900&q=80" alt="Rețea globală"/>
+    <div class="stat-row">
+      <div class="stat-box"><div class="num">5,4B</div><div class="label">utilizatori în 2024</div></div>
+      <div class="stat-box"><div class="num">67%</div><div class="label">din populația globului</div></div>
+      <div class="stat-box"><div class="num">330B</div><div class="label">emailuri trimise/zi</div></div>
+      <div class="stat-box"><div class="num">500h</div><div class="label">video încărcate/minut pe YouTube</div></div>
+    </div>
+    <h2 class="section-title">Ce este Internetul?</h2>
+    <p class="prose">Internetul este o <strong>rețea globală de calculatoare</strong> interconectate care comunică folosind un set de protocoale standardizate, în principal <strong>TCP/IP</strong>. Spre deosebire de o rețea locală, internetul nu aparține nimănui — este o infrastructură distribuită, fără un centru de control unic, formată din milioane de rețele mai mici care se interconectează.</p>
+    <p class="prose">Este important de făcut distincția între <strong>Internet</strong> (rețeaua fizică globală) și <strong>World Wide Web</strong> (serviciul de pagini web care rulează pe internet). WWW este doar una dintre multele aplicații ale internetului, alături de email, FTP, VoIP și streaming.</p>
+    <h2 class="section-title">Etape cheie în evoluție</h2>
+    <ul class="timeline">
+      <li><div class="year">1969 — ARPANET</div><p><strong>Advanced Research Projects Agency Network</strong> — prima rețea de calculatoare, finanțată de Departamentul Apărării al SUA. La 29 octombrie 1969 a fost transmis primul mesaj între UCLA și Stanford. Rețeaua folosea comutarea de pachete, o idee revoluționară pentru acea vreme.</p></li>
+      <li><div class="year">1972–1974 — Email și TCP</div><p><strong>Ray Tomlinson</strong> inventează emailul în 1972 și introduce simbolul „@". În 1974, <strong>Vint Cerf</strong> și <strong>Bob Kahn</strong> publică specificațiile protocolului TCP, fundamentul comunicației pe internet.</p></li>
+      <li><div class="year">1983 — Adoptarea TCP/IP</div><p>Pe 1 ianuarie 1983, ARPANET face tranziția completă la protocolul <strong>TCP/IP</strong>, permițând oricărei rețele să se conecteze la altă rețea, indiferent de hardware sau sistem de operare.</p></li>
+      <li><div class="year">1989–1991 — World Wide Web</div><p><strong>Tim Berners-Lee</strong>, cercetător la CERN, lansează în 1991 <strong>WWW</strong>, primul browser web și primul server web. Conceptele de URL, HTTP și HTML pe care le-a creat sunt folosite și astăzi.</p></li>
+      <li><div class="year">1993–1995 — Browserele și comercializarea</div><p>Lansarea browserului <strong>Mosaic</strong> (1993) face internetul accesibil publicului larg. În 1995, internetul este deschis comercial — Amazon, eBay și Yahoo sunt fondate în această perioadă.</p></li>
+      <li><div class="year">2000s — Web 2.0</div><p>Utilizatorul devine creator de conținut. Apar <strong>Wikipedia</strong> (2001), <strong>Facebook</strong> (2004), <strong>YouTube</strong> (2005), <strong>Twitter</strong> (2006). Blogurile și rețelele sociale transformă comunicarea globală.</p></li>
+      <li><div class="year">2007–2010 — Revoluția mobilă</div><p>Lansarea <strong>iPhone</strong> (2007) schimbă modul în care accesăm internetul. Apare 4G LTE (2009), oferind viteze comparabile cu broadband-ul fix pentru utilizatorii mobili.</p></li>
+      <li><div class="year">2010s — Cloud și IoT</div><p>Servicii precum <strong>AWS, Google Cloud, Microsoft Azure</strong> democratizează accesul la infrastructură. Internetul Lucrurilor (<strong>IoT</strong>) conectează miliarde de dispozitive fizice la rețea.</p></li>
+      <li><div class="year">Prezent — AI și 5G</div><p><strong>5G</strong> oferă viteze de până la 10 Gbps și latență sub 1ms. <strong>Inteligența artificială</strong> este integrată în motoarele de căutare și platformele de conținut. Sateliții <strong>Starlink</strong> aduc internet în zone fără infrastructură.</p></li>
+    </ul>
+    <h2 class="section-title">Cum funcționează internetul</h2>
+    <div class="info-grid">
+      <div class="info-box"><div class="icon">📦</div><h4>TCP/IP</h4><p>TCP asigură că toate pachetele ajung la destinație și le reasamblează corect. IP se ocupă de adresarea și rutarea fiecărui pachet prin rețea.</p></div>
+      <div class="info-box"><div class="icon">🌐</div><h4>DNS</h4><p>Domain Name System — traduce numele de domenii (google.com) în adrese IP (142.250.185.46) pe care calculatoarele le înțeleg.</p></div>
+      <div class="info-box"><div class="icon">🔒</div><h4>HTTPS și SSL/TLS</h4><p>Criptează comunicarea dintre browser și server. Fără criptare, oricine pe aceeași rețea ar putea intercepta datele transmise.</p></div>
+      <div class="info-box"><div class="icon">🛰️</div><h4>Infrastructura fizică</h4><p>Mii de km de cabluri submarine de fibră optică traversează oceanele. Datacentrele stochează și procesează datele la scară globală.</p></div>
+      <div class="info-box"><div class="icon">🔁</div><h4>Routere și switch-uri</h4><p>Routerele direcționează pachetele între rețele diferite. Switch-urile conectează dispozitivele din aceeași rețea locală.</p></div>
+      <div class="info-box"><div class="icon">🏗️</div><h4>HTTP/2 și HTTP/3</h4><p>Versiunile moderne ale protocolului web permit încărcarea simultană a mai multor resurse, reducând timpii de încărcare ai paginilor.</p></div>
+    </div>
+    <div class="highlight-box"><p>💡 <strong>Concluzie:</strong> Internetul a evoluat de la un proiect militar cu câteva zeci de calculatoare la cea mai complexă infrastructură creată vreodată de om. Evoluția continuă, iar impactul său asupra civilizației este comparabil cu cel al tiparului sau al electricității.</p></div>
+  </div>
+  <footer><span class="brand">Stefan Echim</span><p>Clasa XI Real · Informatică</p></footer>
+</div>
+
+<!-- ══════════ PROIECT 2: MICROPROCESOARE ══════════ -->
+<div class="page" id="cpu">
+  <nav>
+    <span class="nav-logo">Informatică · XI</span>
+    <button class="nav-back" onclick="showPage('home')">← Înapoi</button>
+  </nav>
+  <div class="inner-hero">
+    <span class="tag">Proiect 2</span>
+    <h1>Microprocesoarele</h1>
+    <p class="lead">Microprocesorul este creierul oricărui sistem de calcul. Fabricat la scară nanometrică, execută miliarde de instrucțiuni pe secundă și stă la baza întregii tehnologii moderne.</p>
+  </div>
+  <div class="content-wrap">
+    <img class="featured-img" src="https://images.unsplash.com/photo-1555617766-aa72f1e5f0b1?w=900&q=80" alt="Microprocesor"/>
+    <div class="stat-row">
+      <div class="stat-box"><div class="num">3nm</div><div class="label">tehnologie de fabricație modernă</div></div>
+      <div class="stat-box"><div class="num">~50B</div><div class="label">tranzistori pe un chip modern</div></div>
+      <div class="stat-box"><div class="num">5 GHz</div><div class="label">frecvență maximă actuală</div></div>
+      <div class="stat-box"><div class="num">1971</div><div class="label">primul microprocesor comercial</div></div>
+    </div>
+    <h2 class="section-title">Ce este un microprocesor?</h2>
+    <p class="prose">Un <strong>microprocesor</strong> (CPU — Central Processing Unit) este un circuit integrat care conține toate componentele unui procesor de calculator pe un singur chip de silicon. El preia instrucțiuni din memorie, le decodifică și le execută, producând rezultate sau controlând alte componente ale sistemului.</p>
+    <p class="prose">Funcționarea unui procesor se bazează pe <strong>tranzistori</strong> — dispozitive electronice minuscule care pot fi în stare deschisă (1) sau închisă (0). Un procesor modern conține zeci de miliarde de tranzistori pe o suprafață cât o unghie.</p>
+    <h2 class="section-title">Componentele principale</h2>
+    <div class="info-grid">
+      <div class="info-box"><div class="icon">➗</div><h4>ALU</h4><p>Unitatea Aritmetică și Logică — efectuează toate calculele matematice și operațiile logice. Este „calculatorul" din calculator.</p></div>
+      <div class="info-box"><div class="icon">🎛️</div><h4>Unitatea de control (CU)</h4><p>Coordonează toate operațiile CPU. Citește instrucțiunile din memorie, le decodifică și le trimite componentelor corespunzătoare.</p></div>
+      <div class="info-box"><div class="icon">📋</div><h4>Registrele</h4><p>Memorie ultra-rapidă integrată direct în procesor. Stochează datele cu care lucrează procesorul chiar în acel moment.</p></div>
+      <div class="info-box"><div class="icon">📦</div><h4>Memoria Cache (L1/L2/L3)</h4><p>Cache L1 (~64KB), L2 (~512KB) și L3 (~8-32MB). Stochează datele frecvent accesate pentru a evita timpii de așteptare la RAM.</p></div>
+      <div class="info-box"><div class="icon">⏱️</div><h4>Generatorul de ceas</h4><p>Generează impulsuri regulate (GHz) care sincronizează toate operațiile din CPU. La fiecare impuls, procesorul avansează un pas în execuție.</p></div>
+      <div class="info-box"><div class="icon">🔀</div><h4>Bus-ul de date</h4><p>Calea de comunicație între CPU, RAM și alte componente. Lățimea de 64 biți determină câte date pot fi transferate simultan.</p></div>
+    </div>
+    <h2 class="section-title">Evoluție istorică</h2>
+    <ul class="timeline">
+      <li><div class="year">1971 — Intel 4004</div><p><strong>Primul microprocesor comercial</strong>. 2.300 de tranzistori, 740 kHz, date pe 4 biți. Revoluționar pentru că integra funcțiile unui calculator pe un singur chip.</p></li>
+      <li><div class="year">1974 — Intel 8080</div><p>Primul procesor pe <strong>8 biți</strong> de succes. A stat la baza primului PC, <strong>Altair 8800</strong>, care a inspirat crearea Microsoft.</p></li>
+      <li><div class="year">1978 — Intel 8086</div><p>Primul procesor pe <strong>16 biți</strong>, baza arhitecturii <strong>x86</strong> folosită și astăzi. IBM l-a ales pentru primul PC (1981).</p></li>
+      <li><div class="year">1985 — Intel 80386</div><p>Primul procesor pe <strong>32 biți</strong>. A introdus suportul pentru memorie virtuală și multitasking — esențiale pentru SO moderne.</p></li>
+      <li><div class="year">1993 — Intel Pentium</div><p><strong>3,1 milioane de tranzistori</strong>, 60-66 MHz. A marcat intrarea în era PC-urilor de masă. Arhitectura superscalară — execuție a două instrucțiuni simultan.</p></li>
+      <li><div class="year">2003 — AMD Athlon 64</div><p>Primul procesor pe <strong>64 biți</strong> pentru PC-uri, forțând Intel să urmeze. Permite adresarea a mult mai multă memorie RAM.</p></li>
+      <li><div class="year">2005–2006 — Era multi-core</div><p>Intel și AMD lansează procesoare cu <strong>2 nuclee</strong>. Creșterea frecvenței a atins limitele fizice — calea înainte era paralelismul.</p></li>
+      <li><div class="year">2020 — Apple M1</div><p>Primul procesor propriu Apple pentru Mac, bazat pe arhitectura ARM. Revoluționează industria prin eficiență energetică extraordinară și integrare CPU+GPU+RAM pe același chip.</p></li>
+      <li><div class="year">Prezent — 3nm și AI</div><p>Procesoare cu zeci de miliarde de tranzistori, fabricate la 3nm, cu unități dedicate pentru <strong>inteligență artificială (NPU)</strong>. Limitele fizice ale silicon-ului sunt aproape atinse.</p></li>
+    </ul>
+    <div class="highlight-box"><p>📈 <strong>Legea lui Moore:</strong> În 1965, Gordon Moore a observat că numărul de tranzistori pe un chip se dublează la fiecare ~2 ani. Această „lege" a prezis evoluția industriei timp de 50 de ani. Astăzi, la 3nm, tranzistorii au câțiva atomi grosime — limita fizică este aproape atinsă.</p></div>
+    <h2 class="section-title">CPU vs. GPU</h2>
+    <p class="prose">CPU-ul are câteva nuclee puternice, optimizate pentru sarcini secvențiale complexe. <strong>GPU-ul</strong> are mii de nuclee mai simple, optimizate pentru calcule paralele masive — grafică, inteligență artificială, simulări. În era AI, GPU-urile NVIDIA sunt la fel de strategice ca procesoarele principale.</p>
+  </div>
+  <footer><span class="brand">Stefan Echim</span><p>Clasa XI Real · Informatică</p></footer>
+</div>
+
+<!-- ══════════ STUDIU DE CAZ 1: CALC ══════════ -->
+<div class="page" id="calc">
+  <nav>
+    <span class="nav-logo">Informatică · XI</span>
+    <button class="nav-back" onclick="showPage('home')">← Înapoi</button>
+  </nav>
+  <div class="inner-hero studiu">
+    <span class="tag">Studiu de caz 1</span>
+    <h1>Calculatoare universale vs. dedicate</h1>
+    <p class="lead">Nu toate calculatoarele sunt create la fel. Unele pot rula orice program, altele sunt proiectate să facă un singur lucru — dar să îl facă perfect, fiabil și eficient.</p>
+  </div>
+  <div class="content-wrap">
+    <img class="featured-img" src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=900&q=80" alt="Calculatoare"/>
+    <h2 class="section-title">Calculatoare universale</h2>
+    <p class="prose">Un <strong>calculator universal</strong> este proiectat să execute orice tip de program, indiferent de domeniu. Hardware-ul rămâne același — funcționalitatea este determinată exclusiv de software. Arhitectura Von Neumann permite stocarea programelor în memorie alături de date, oferind flexibilitate maximă. Exemple: <strong>PC, laptop, smartphone, server, tabletă</strong>.</p>
+    <div class="info-grid">
+      <div class="info-box"><div class="icon">🖥️</div><h4>PC și laptop</h4><p>Poate rula Windows, macOS sau Linux și mii de aplicații diferite. Actualizabil prin software și hardware (RAM, stocare, placă video).</p></div>
+      <div class="info-box"><div class="icon">📱</div><h4>Smartphone</h4><p>Un calculator universal de buzunar cu CPU, GPU, senzori și conectivitate. Rulează aplicații de productivitate, jocuri, cameră, navigație — pe același hardware.</p></div>
+      <div class="info-box"><div class="icon">🖧</div><h4>Servere</h4><p>Calculatoare universale de mare putere care rulează servicii web, baze de date și aplicații pentru mii de utilizatori simultan.</p></div>
+    </div>
+    <h2 class="section-title">Calculatoare dedicate (Embedded)</h2>
+    <p class="prose">Un <strong>calculator dedicat</strong> (embedded system) este proiectat și optimizat pentru o singură sarcină. Hardware-ul și software-ul sunt concepute împreună pentru a maximiza performanța în acea sarcină specifică. Nu pot fi reprogramate ușor pentru alte scopuri. Exemple: <strong>ECU din mașini, ATM-uri, routere, dispozitive medicale, PLC industrial</strong>.</p>
+    <div class="info-grid">
+      <div class="info-box"><div class="icon">🚗</div><h4>ECU — calculatorul din mașină</h4><p>O mașină modernă conține 50–150 de calculatoare dedicate. Controlează injecția de combustibil, frânele ABS, airbag-urile și sistemele de siguranță în timp real.</p></div>
+      <div class="info-box"><div class="icon">🏧</div><h4>ATM</h4><p>Rulează un sistem specializat configurat exclusiv pentru tranzacții bancare securizate. Proiectat pentru funcționare 24/7 cu fiabilitate maximă.</p></div>
+      <div class="info-box"><div class="icon">🏥</div><h4>Dispozitive medicale</h4><p>Aparatele de RMN, ecograf, monitoarele de spital și pompele de insulină au cerințe extrem de stricte de fiabilitate și precizie.</p></div>
+      <div class="info-box"><div class="icon">🏭</div><h4>PLC industrial</h4><p>Controlează liniile de producție și roboții industriali. Proiectat să funcționeze în condiții extreme: temperaturi înalte, vibrații, praf.</p></div>
+      <div class="info-box"><div class="icon">🌡️</div><h4>Sisteme IoT</h4><p>Termostatele inteligente, camerele de securitate, senzorii de calitate a aerului — calculatoare dedicate conectate la internet.</p></div>
+      <div class="info-box"><div class="icon">🛸</div><h4>Sisteme spațiale</h4><p>Calculatoarele de la bordul rachetelor sunt proiectate cu toleranță la radiații cosmice și redundanță multiplă. O defecțiune nu poate fi reparată la 400km altitudine.</p></div>
+    </div>
+    <h2 class="section-title">Comparație</h2>
+    <table class="compare-table">
+      <thead><tr><th>Criteriu</th><th>Universal</th><th>Dedicat</th></tr></thead>
+      <tbody>
+        <tr><td>Flexibilitate</td><td>Maximă — orice aplicație</td><td>Minimă — o funcție fixă</td></tr>
+        <tr><td>Cost de producție</td><td>Ridicat</td><td>Scăzut pentru funcția sa</td></tr>
+        <tr><td>Eficiență energetică</td><td>Moderată</td><td>Foarte bună</td></tr>
+        <tr><td>Fiabilitate</td><td>Moderată</td><td>Extrem de ridicată</td></tr>
+        <tr><td>Actualizare software</td><td>Ușoară — oricând</td><td>Dificilă, controlată</td></tr>
+        <tr><td>Rezistență la mediu</td><td>Limitată</td><td>Poate fi proiectat pentru condiții extreme</td></tr>
+        <tr><td>Sistem de operare</td><td>Windows, macOS, Linux, Android</td><td>RTOS, firmware sau fără SO</td></tr>
+      </tbody>
+    </table>
+    <div class="highlight-box"><p>💡 <strong>Concluzie:</strong> Calculatoarele universale excelează acolo unde flexibilitatea și varietatea de sarcini sunt esențiale. Cele dedicate sunt indispensabile în aplicații critice — medicale, industriale, aerospațiale — unde fiabilitatea și eficiența primează. Lumea modernă depinde de ambele categorii.</p></div>
+  </div>
+  <footer><span class="brand">Stefan Echim</span><p>Clasa XI Real · Informatică</p></footer>
+</div>
+
+<!-- ══════════ STUDIU DE CAZ 2: MEDIA ══════════ -->
+<div class="page" id="media">
+  <nav>
+    <span class="nav-logo">Informatică · XI</span>
+    <button class="nav-back" onclick="showPage('home')">← Înapoi</button>
+  </nav>
+  <div class="inner-hero studiu">
+    <span class="tag">Studiu de caz 2</span>
+    <h1>Performanțele mediilor de comunicație</h1>
+    <p class="lead">Cablu, fibră optică și canal radio — trei tehnologii fundamentale care fac posibilă comunicarea digitală modernă, fiecare cu avantaje și limitări distincte.</p>
+  </div>
+  <div class="content-wrap">
+    <img class="featured-img" src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=900&q=80" alt="Comunicatii"/>
+    <h2 class="section-title">1. Cablul (UTP și Coaxial)</h2>
+    <p class="prose">Cablul de cupru este cel mai vechi mediu de transmisie. <strong>UTP</strong> (Unshielded Twisted Pair) este folosit în rețelele LAN moderne. Perechile de fire răsucite reduc interferențele electromagnetice. Categoriile (Cat 5e, Cat 6, Cat 6A, Cat 8) determină viteza maximă suportată. Cat 6A poate transmite la 10 Gbps pe 100m — standard în rețelele de birouri.</p>
+    <div class="info-grid">
+      <div class="info-box"><div class="icon">📏</div><h4>Categorii UTP</h4><p><strong>Cat 5e:</strong> 1 Gbps / 100m<br/><strong>Cat 6:</strong> 1-10 Gbps / 55m<br/><strong>Cat 6A:</strong> 10 Gbps / 100m<br/><strong>Cat 8:</strong> 25-40 Gbps / 30m</p></div>
+      <div class="info-box"><div class="icon">✅</div><h4>Avantaje</h4><p>Cost redus, tehnologie matură, ușor de montat și reparat, compatibilitate universală, poate transporta energie electrică (PoE — până la 90W).</p></div>
+      <div class="info-box"><div class="icon">❌</div><h4>Dezavantaje</h4><p>Sensibil la interferențe electromagnetice, distanță maximă ~100m fără repetoare, nu permite mobilitate.</p></div>
+    </div>
+    <h2 class="section-title">2. Fibra Optică</h2>
+    <p class="prose">Fibra optică transmite date prin <strong>impulsuri de lumină</strong> în fire de sticlă, exploatând reflexia totală internă. Există <strong>fibra monomod (SMF)</strong> — distanțe de sute de km, pentru ISP și cabluri submarine — și <strong>fibra multimod (MMF)</strong> — mai ieftină, distanțe mai scurte, pentru interiorul clădirilor și datacentrelor.</p>
+    <div class="info-grid">
+      <div class="info-box"><div class="icon">💡</div><h4>Principiu de funcționare</h4><p>Un laser convertește semnalul electric în impulsuri de lumină. La celălalt capăt, un fotodetector reconvertește lumina în semnal electric. Viteza în fibră: ~200.000 km/s.</p></div>
+      <div class="info-box"><div class="icon">🌊</div><h4>DWDM</h4><p>Dense Wavelength Division Multiplexing permite sute de canale simultane pe o fibră, folosind lungimi de undă diferite. Capacitate totală: zeci de Tbps.</p></div>
+      <div class="info-box"><div class="icon">🌍</div><h4>Cabluri submarine</h4><p>Mii de km de fibră traversează oceanele la adâncimi de km, transportând peste 95% din traficul internet internațional.</p></div>
+      <div class="info-box"><div class="icon">✅</div><h4>Avantaje</h4><p>Viteză enormă, imunitate la interferențe, latență mică, distanțe mari fără degradarea semnalului, securitate superioară.</p></div>
+      <div class="info-box"><div class="icon">❌</div><h4>Dezavantaje</h4><p>Cost ridicat de instalare, fragilitate fizică, necesită tehnicieni specializați pentru sudura fibrelor, nu transportă energie electrică.</p></div>
+      <div class="info-box"><div class="icon">🏠</div><h4>FTTH</h4><p>Fiber To The Home — fibra direct la locuință, viteze de 1-10 Gbps. România are una din cele mai ridicate rate FTTH din Europa.</p></div>
+    </div>
+    <h2 class="section-title">3. Canalul Radio (Wireless)</h2>
+    <p class="prose">Comunicațiile wireless transmit date prin <strong>unde electromagnetice</strong> fără mediu fizic. Principalele tehnologii: <strong>Wi-Fi</strong> (IEEE 802.11, rețele locale), <strong>Bluetooth</strong> (distanțe scurte), <strong>4G LTE și 5G</strong> (rețele mobile), <strong>satelit</strong> (acoperire globală).</p>
+    <div class="info-grid">
+      <div class="info-box"><div class="icon">📶</div><h4>Evoluție Wi-Fi</h4><p><strong>Wi-Fi 5:</strong> 3.5 Gbps<br/><strong>Wi-Fi 6:</strong> 9.6 Gbps<br/><strong>Wi-Fi 6E:</strong> banda 6GHz<br/><strong>Wi-Fi 7:</strong> 46 Gbps teoretic</p></div>
+      <div class="info-box"><div class="icon">📱</div><h4>Rețele celulare</h4><p><strong>4G LTE:</strong> 10-300 Mbps<br/><strong>5G Sub-6GHz:</strong> 100 Mbps-1 Gbps<br/><strong>5G mmWave:</strong> până la 10 Gbps (distanță mică)</p></div>
+      <div class="info-box"><div class="icon">✅</div><h4>Avantaje</h4><p>Mobilitate completă, instalare rapidă, acoperire în zone greu accesibile, ideal pentru IoT și dispozitive mobile.</p></div>
+      <div class="info-box"><div class="icon">❌</div><h4>Dezavantaje</h4><p>Susceptibil la interferențe, securitate mai slabă, lățime de bandă partajată între utilizatori, latență variabilă.</p></div>
+    </div>
+    <h2 class="section-title">Comparație tehnică</h2>
+    <table class="compare-table">
+      <thead><tr><th>Criteriu</th><th>Cablu UTP</th><th>Fibră optică</th><th>Canal radio</th></tr></thead>
+      <tbody>
+        <tr><td>Viteză maximă</td><td>~40 Gbps (Cat 8)</td><td>Sute de Tbps</td><td>~10 Gbps (5G mmWave)</td></tr>
+        <tr><td>Latență</td><td>1-5 ms</td><td>sub 1 ms</td><td>1-50 ms (variabilă)</td></tr>
+        <tr><td>Distanță maximă</td><td>100m fără repetoare</td><td>Mii de km</td><td>Nelimitată (cu antene)</td></tr>
+        <tr><td>Interferențe</td><td>Moderate</td><td>Imun total</td><td>Frecvente</td></tr>
+        <tr><td>Mobilitate</td><td>Nu</td><td>Nu</td><td>Da — totală</td></tr>
+        <tr><td>Securitate</td><td>Bună</td><td>Foarte bună</td><td>Mai slabă (necesită criptare)</td></tr>
+        <tr><td>Cost instalare</td><td>Mic-Mediu</td><td>Mare</td><td>Mediu</td></tr>
+        <tr><td>Transport energie (PoE)</td><td>Da</td><td>Nu</td><td>Nu</td></tr>
+      </tbody>
+    </table>
+    <div class="highlight-box"><p>💡 <strong>Concluzie:</strong> Fibra optică este superioară pentru infrastructuri fixe de mare viteză. Cablul UTP rămâne soluția rentabilă pentru rețelele locale. Wireless-ul este indispensabil pentru mobilitate și IoT. Rețelele moderne le combină strategic pe toate trei.</p></div>
+  </div>
+  <footer><span class="brand">Stefan Echim</span><p>Clasa XI Real · Informatică</p></footer>
+</div>
+
+<!-- ══════════ QUIZ PAGES ══════════ -->
+<div class="page" id="q_internet">
+  <nav>
+    <span class="nav-logo">Informatică · XI</span>
+    <button class="nav-back" onclick="showPage('home')">← Înapoi</button>
+  </nav>
+  <div class="quiz-page-wrap">
+    <div class="quiz-header">
+      <h2>🌐 Quiz — Evoluția Internetului</h2>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog_q_internet" style="width:0%"></div></div>
+      <div class="progress-text" id="progtext_q_internet">Întrebarea 1 din 10</div>
+    </div>
+    <div id="qbody_q_internet"></div>
+    <div class="quiz-results" id="result_q_internet">
+      <div class="score-circle"><div class="big-num" id="scorenum_q_internet">0</div><div class="small-label">din 10</div></div>
+      <p class="result-msg" id="scoremsg_q_internet"></p>
+      <div class="result-actions">
+        <button class="btn-outline" onclick="initQuiz('q_internet')">Încearcă din nou</button>
+        <button class="btn-primary" onclick="showPage('home')">Înapoi la meniu</button>
+      </div>
+    </div>
+  </div>
+  <footer><span class="brand">Stefan Echim</span><p>Clasa XI Real · Informatică</p></footer>
+</div>
+
+<div class="page" id="q_cpu">
+  <nav>
+    <span class="nav-logo">Informatică · XI</span>
+    <button class="nav-back" onclick="showPage('home')">← Înapoi</button>
+  </nav>
+  <div class="quiz-page-wrap">
+    <div class="quiz-header">
+      <h2>⚙️ Quiz — Microprocesoare</h2>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog_q_cpu" style="width:0%"></div></div>
+      <div class="progress-text" id="progtext_q_cpu">Întrebarea 1 din 10</div>
+    </div>
+    <div id="qbody_q_cpu"></div>
+    <div class="quiz-results" id="result_q_cpu">
+      <div class="score-circle"><div class="big-num" id="scorenum_q_cpu">0</div><div class="small-label">din 10</div></div>
+      <p class="result-msg" id="scoremsg_q_cpu"></p>
+      <div class="result-actions">
+        <button class="btn-outline" onclick="initQuiz('q_cpu')">Încearcă din nou</button>
+        <button class="btn-primary" onclick="showPage('home')">Înapoi la meniu</button>
+      </div>
+    </div>
+  </div>
+  <footer><span class="brand">Stefan Echim</span><p>Clasa XI Real · Informatică</p></footer>
+</div>
+
+<div class="page" id="q_calc">
+  <nav>
+    <span class="nav-logo">Informatică · XI</span>
+    <button class="nav-back" onclick="showPage('home')">← Înapoi</button>
+  </nav>
+  <div class="quiz-page-wrap">
+    <div class="quiz-header">
+      <h2>🖥️ Quiz — Calculatoare universale vs. dedicate</h2>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog_q_calc" style="width:0%"></div></div>
+      <div class="progress-text" id="progtext_q_calc">Întrebarea 1 din 10</div>
+    </div>
+    <div id="qbody_q_calc"></div>
+    <div class="quiz-results" id="result_q_calc">
+      <div class="score-circle"><div class="big-num" id="scorenum_q_calc">0</div><div class="small-label">din 10</div></div>
+      <p class="result-msg" id="scoremsg_q_calc"></p>
+      <div class="result-actions">
+        <button class="btn-outline" onclick="initQuiz('q_calc')">Încearcă din nou</button>
+        <button class="btn-primary" onclick="showPage('home')">Înapoi la meniu</button>
+      </div>
+    </div>
+  </div>
+  <footer><span class="brand">Stefan Echim</span><p>Clasa XI Real · Informatică</p></footer>
+</div>
+
+<div class="page" id="q_media">
+  <nav>
+    <span class="nav-logo">Informatică · XI</span>
+    <button class="nav-back" onclick="showPage('home')">← Înapoi</button>
+  </nav>
+  <div class="quiz-page-wrap">
+    <div class="quiz-header">
+      <h2>📡 Quiz — Medii de comunicație</h2>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog_q_media" style="width:0%"></div></div>
+      <div class="progress-text" id="progtext_q_media">Întrebarea 1 din 10</div>
+    </div>
+    <div id="qbody_q_media"></div>
+    <div class="quiz-results" id="result_q_media">
+      <div class="score-circle"><div class="big-num" id="scorenum_q_media">0</div><div class="small-label">din 10</div></div>
+      <p class="result-msg" id="scoremsg_q_media"></p>
+      <div class="result-actions">
+        <button class="btn-outline" onclick="initQuiz('q_media')">Încearcă din nou</button>
+        <button class="btn-primary" onclick="showPage('home')">Înapoi la meniu</button>
+      </div>
+    </div>
+  </div>
+  <footer><span class="brand">Stefan Echim</span><p>Clasa XI Real · Informatică</p></footer>
+</div>
+
+<script>
+// ── PAGE NAVIGATION ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── QUIZ DATA ──
+const quizData = {
+  q_internet: [
+    { q: "În ce an a fost creat ARPANET, predecesorul internetului?", opts: ["1965","1969","1973","1981"], ans: 1, exp: "ARPANET a fost creat în 1969. Primul mesaj a fost transmis pe 29 octombrie 1969 între UCLA și Stanford." },
+    { q: "Cine este considerat 'părintele World Wide Web'?", opts: ["Bill Gates","Steve Jobs","Tim Berners-Lee","Vint Cerf"], ans: 2, exp: "Tim Berners-Lee a inventat WWW în 1989-1991 la CERN, creând URL, HTTP și HTML." },
+    { q: "Ce protocol stă la baza comunicației pe internet?", opts: ["HTTP","FTP","TCP/IP","DNS"], ans: 2, exp: "TCP/IP este protocolul fundamental al internetului, adoptat oficial pe 1 ianuarie 1983." },
+    { q: "Ce face un server DNS?", opts: ["Criptează datele transmise","Traduce numele de domeniu în adresă IP","Comprimă fișierele","Blochează spam-ul"], ans: 1, exp: "DNS (Domain Name System) traduce domenii (google.com) în adrese IP numerice pe care calculatoarele le înțeleg." },
+    { q: "În ce an a fost lansat public World Wide Web?", opts: ["1989","1991","1993","1995"], ans: 1, exp: "WWW a fost lansat public în 1991 de Tim Berners-Lee la CERN." },
+    { q: "Ce înseamnă 'Web 2.0'?", opts: ["O nouă versiune de browser","Trecerea la internet de 2 Gbps","Trecerea la conținut interactiv generat de utilizatori","Al doilea protocol de internet"], ans: 2, exp: "Web 2.0 descrie era platformelor interactive (Facebook, YouTube, Wikipedia) unde utilizatorul devine creator de conținut." },
+    { q: "Ce procent din traficul internet internațional trece prin cabluri submarine de fibră?", opts: ["Aproximativ 30%","Aproximativ 60%","Peste 95%","Aproximativ 50%"], ans: 2, exp: "Peste 95% din traficul internet internațional este transportat prin cabluri submarine de fibră optică." },
+    { q: "Ce eveniment a accelerat masiv adoptarea internetului pentru muncă și educație?", opts: ["Lansarea iPhone (2007)","Pandemia COVID-19 (2020)","Lansarea Facebook (2004)","Lansarea Gmail (2004)"], ans: 1, exp: "Pandemia COVID-19 din 2020 a forțat miliarde de oameni să lucreze și să studieze exclusiv online, demonstrând esențialitatea internetului." },
+    { q: "Ce este HTTPS față de HTTP?", opts: ["O versiune mai rapidă a HTTP","HTTP cu criptare SSL/TLS","Un protocol diferit pentru fișiere mari","HTTP pentru dispozitive mobile"], ans: 1, exp: "HTTPS adaugă criptare SSL/TLS peste HTTP, protejând datele transmise între browser și server." },
+    { q: "Care companie a lansat prima constelație de sateliți Starlink pentru internet?", opts: ["Amazon","Google","SpaceX","Apple"], ans: 2, exp: "SpaceX, compania lui Elon Musk, a lansat constelația Starlink de sateliți în orbită joasă pentru internet de mare viteză global." }
+  ],
+  q_cpu: [
+    { q: "Care a fost primul microprocesor comercial din istorie?", opts: ["Intel 8086","Intel 4004","AMD Athlon","Motorola 68000"], ans: 1, exp: "Intel 4004, lansat în 1971, a fost primul microprocesor comercial — 2.300 de tranzistori, 740 kHz." },
+    { q: "Ce înseamnă CPU?", opts: ["Central Power Unit","Computer Processing Utility","Central Processing Unit","Core Processor Unit"], ans: 2, exp: "CPU = Central Processing Unit — unitatea centrală de procesare, creierul calculatorului." },
+    { q: "Ce componentă a CPU efectuează operațiile matematice și logice?", opts: ["CU — Unitatea de Control","ALU — Unitatea Aritmetică și Logică","Cache L1","Registrele"], ans: 1, exp: "ALU (Arithmetic Logic Unit) efectuează toate calculele matematice (adunare, scădere etc.) și operațiile logice (AND, OR, NOT)." },
+    { q: "Ce reprezintă frecvența de 4 GHz a unui procesor?", opts: ["4 miliarde de pixeli procesați/secundă","4 miliarde de cicluri de ceas/secundă","4 GB de date procesate/secundă","Temperatura maximă de 4 grade"], ans: 1, exp: "Frecvența în GHz indică numărul de cicluri de ceas pe secundă. 4 GHz = 4 miliarde de cicluri/secundă." },
+    { q: "Ce este Legea lui Moore?", opts: ["Frecvența procesoarelor se dublează la 2 ani","Numărul de tranzistori se dublează la ~2 ani","Prețul procesoarelor scade la jumătate anual","Dimensiunea procesoarelor se înjumătățește la 5 ani"], ans: 1, exp: "Gordon Moore (Intel) a observat în 1965 că numărul de tranzistori pe un chip se dublează la fiecare ~2 ani, menținând același cost." },
+    { q: "Ce arhitectură stă la baza procesoarelor pentru PC de azi, introdusă cu Intel 8086 în 1978?", opts: ["ARM","RISC-V","x86","MIPS"], ans: 2, exp: "Arhitectura x86, introdusă cu Intel 8086 în 1978, stă la baza majorității PC-urilor și laptopurilor de astăzi." },
+    { q: "Care este rolul memoriei cache L1 dintr-un procesor?", opts: ["Stochează sistemul de operare","Stochează date frecvent accesate pentru acces ultra-rapid","Controlează frecvența procesorului","Comunică cu placa video"], ans: 1, exp: "Cache L1 este memoria ultra-rapidă integrată în CPU care stochează datele cel mai frecvent accesate, reducând timpii de așteptare față de RAM." },
+    { q: "Ce avantaj major a adus Apple M1 față de procesoarele Intel?", opts: ["Frecvență mai mare","Eficiență energetică mult mai bună la aceeași performanță","Mai multe nuclee","Compatibilitate cu mai multe sisteme de operare"], ans: 1, exp: "Apple M1 (2020) oferă performanță similară sau superioară procesoarelor Intel consumând de 3-4 ori mai puțin curent, revoluționând industria." },
+    { q: "Care este diferența principală dintre CPU și GPU?", opts: ["CPU e mai rapid decât GPU","CPU are nuclee puternice (puține) pentru sarcini secvențiale; GPU are mii de nuclee simple pentru calcule paralele","GPU nu poate procesa grafică 3D","CPU se folosește doar în laptopuri"], ans: 1, exp: "CPU are câteva nuclee puternice optimizate pentru logică complexă. GPU are mii de nuclee simple optimizate pentru calcule paralele masive (grafică, AI)." },
+    { q: "La câți nanometri se fabrică procesoarele moderne de vârf?", opts: ["14nm","7nm","3nm","1nm"], ans: 2, exp: "Procesoarele de vârf actuale (Apple M3, AMD Ryzen 9000) sunt fabricate la 3nm — aproape de limita fizică a silicon-ului." }
+  ],
+  q_calc: [
+    { q: "Ce caracterizează un calculator universal?", opts: ["Poate executa o singură sarcină foarte rapid","Poate rula orice tip de program software","Este optimizat pentru grafică","Funcționează doar fără sistem de operare"], ans: 1, exp: "Un calculator universal poate rula orice program, indiferent de domeniu. Funcționalitatea e determinată de software, nu de hardware." },
+    { q: "Care dintre acestea este un exemplu de calculator DEDICAT?", opts: ["Laptop","Smartphone","ECU din mașină","Server web"], ans: 2, exp: "ECU (Engine Control Unit) din mașini este un calculator dedicat, proiectat exclusiv pentru a controla motorul și sistemele de siguranță." },
+    { q: "Ce înseamnă 'embedded system'?", opts: ["Un sistem de calcul universal","Un calculator dedicat integrat într-un dispozitiv specific","Un server virtualizat","Un calculator portabil"], ans: 1, exp: "Embedded system = calculator dedicat integrat într-un dispozitiv specific, proiectat pentru o funcție precisă (ex: termostat, router, pacemaker)." },
+    { q: "Câte calculatoare dedicate (ECU) conține o mașină modernă?", opts: ["2-5","10-15","50-150","300-500"], ans: 2, exp: "O mașină modernă conține între 50 și 150 de calculatoare dedicate care controlează injecția, frânele ABS, airbag-urile, climatizarea etc." },
+    { q: "Care este principalul avantaj al calculatoarelor dedicate față de cele universale?", opts: ["Pot rula mai multe programe simultan","Fiabilitate și eficiență mai mare pentru sarcina specifică","Cost mai mare de producție","Interfață mai complexă pentru utilizator"], ans: 1, exp: "Calculatoarele dedicate sunt optimizate complet pentru sarcina lor, oferind fiabilitate extremă și eficiență energetică superioară." },
+    { q: "Ce tip de sistem de operare folosesc de obicei calculatoarele dedicate?", opts: ["Windows 11","macOS","RTOS (Real-Time Operating System) sau firmware","Linux Ubuntu"], ans: 2, exp: "Calculatoarele dedicate folosesc RTOS (Real-Time Operating System) sau firmware specializat, optimizat pentru răspuns în timp real și fiabilitate." },
+    { q: "Care este arhitectura ce stă la baza majorității calculatoarelor universale?", opts: ["Arhitectura Harvard","Arhitectura Von Neumann","Arhitectura RISC","Arhitectura dedicată"], ans: 1, exp: "Arhitectura Von Neumann stochează programele și datele în aceeași memorie, oferind flexibilitate maximă — baza calculatoarelor universale moderne." },
+    { q: "Un PLC (Programmable Logic Controller) este un exemplu de:", opts: ["Calculator universal de mare putere","Calculator dedicat pentru automatizări industriale","Server cloud","Calculator personal portabil"], ans: 1, exp: "PLC este un calculator dedicat folosit în automatizări industriale, controlând linii de producție și roboți în condiții extreme." },
+    { q: "Care categorie de calculator oferă flexibilitate maximă prin actualizare software?", opts: ["Calculatorul dedicat","Calculatorul universal","Ambele în egală măsură","Niciunul nu poate fi actualizat"], ans: 1, exp: "Calculatoarele universale pot fi actualizate sau complet schimbate prin software, fără modificări hardware — avantajul lor principal." },
+    { q: "Un pacemaker cardiac este un exemplu de calculator:", opts: ["Universal — poate rula și alte aplicații","Dedicat — proiectat exclusiv pentru o funcție medicală precisă","Semi-universal","Nu conține niciun calculator"], ans: 1, exp: "Pacemakerul este un calculator dedicat extrem de specializat, cu cerințe maxime de fiabilitate și precizie — o defecțiune poate fi fatală." }
+  ],
+  q_media: [
+    { q: "Ce fenomen fizic stă la baza transmisiei prin fibră optică?", opts: ["Conducția electrică","Reflexia totală internă a luminii","Inducția electromagnetică","Difracția undelor radio"], ans: 1, exp: "Fibra optică exploatează reflexia totală internă — lumina se reflectă continuu în interiorul fibrei fără pierderi semnificative." },
+    { q: "Ce categorie de cablu UTP suportă 10 Gbps pe 100 de metri?", opts: ["Cat 5","Cat 5e","Cat 6A","Cat 3"], ans: 2, exp: "Cat 6A (Category 6 Augmented) suportă 10 Gbps pe distanța standard de 100m — standardul actual pentru rețele de birouri de mare viteză." },
+    { q: "Care mediu de comunicație oferă imunitate completă la interferențe electromagnetice?", opts: ["Cablu UTP","Cablu coaxial","Fibra optică","Wi-Fi 6"], ans: 2, exp: "Fibra optică transmite lumină, nu electricitate, deci este complet imună la interferențe electromagnetice — avantaj major față de cupru." },
+    { q: "Ce înseamnă FTTH?", opts: ["Fast Transfer Through Hub","Fiber To The Home — fibră optică direct la locuință","Full Transmission Through Hardware","Frequency Transfer Technology Hub"], ans: 1, exp: "FTTH = Fiber To The Home — conectivitate de fibră optică directă la locuință, oferind viteze de 1-10 Gbps." },
+    { q: "Care tehnologie wireless oferă viteze teoretice de până la 10 Gbps?", opts: ["Wi-Fi 4 (802.11n)","4G LTE","5G mmWave","Bluetooth 5.0"], ans: 2, exp: "5G mmWave (milimetric Wave) poate atinge viteze de până la 10 Gbps, dar are distanță mică și este afectat de obstacole." },
+    { q: "Ce procent din traficul internet internațional este transportat prin cabluri submarine?", opts: ["Aproximativ 30%","Aproximativ 50%","Aproximativ 70%","Peste 95%"], ans: 3, exp: "Peste 95% din traficul internet internațional trece prin cabluri submarine de fibră optică ce traversează oceanele." },
+    { q: "Ce înseamnă PoE în contextul rețelelor?", opts: ["Protocol over Ethernet","Power over Ethernet — transmisia de energie prin cablu de rețea","Packet over Ether","Ping over External"], ans: 1, exp: "PoE (Power over Ethernet) permite transmisia de energie electrică prin cablul de rețea UTP, alimentând camere IP, telefoane VoIP etc., fără cablu separat de alimentare." },
+    { q: "Care mediu de comunicație permite mobilitate completă a utilizatorului?", opts: ["Cablu UTP","Fibra optică monomod","Canalul radio (wireless)","Cablu coaxial"], ans: 2, exp: "Canalul radio (wireless) este singurul mediu care permite mobilitate completă — utilizatorul poate fi oriunde în zona de acoperire." },
+    { q: "Ce înseamnă DWDM în contextul fibrei optice?", opts: ["Digital Wireless Data Multiplexing","Dense Wavelength Division Multiplexing — transmisie simultană pe mai multe lungimi de undă","Direct Wired Data Management","Dynamic Wireless Data Mode"], ans: 1, exp: "DWDM permite transmiterea simultană a zeci sau sute de canale pe o singură fibră folosind lungimi de undă diferite ale luminii, multiplicând enorm capacitatea." },
+    { q: "Care este latența tipică a fibrei optice față de wireless?", opts: ["Fibra are latență mai mare decât wireless","Fibra are latență sub 1ms, wireless-ul are latență variabilă 1-50ms","Sunt identice ca latență","Wireless-ul are latență mai mică"], ans: 1, exp: "Fibra optică are latență sub 1ms și stabilă. Wireless-ul are latență variabilă (1-50ms) influențată de distanță, obstacole și numărul de utilizatori." }
+  ]
+};
+
+// ── QUIZ ENGINE ──
+let quizState = {};
+
+function initQuiz(id) {
+  quizState[id] = { current: 0, score: 0 };
+  document.getElementById('result_' + id).style.display = 'none';
+  showPage(id);
+  renderQuestion(id);
+}
+
+function renderQuestion(id) {
+  const state = quizState[id];
+  const questions = quizData[id];
+  const q = questions[state.current];
+  const total = questions.length;
+  const idx = state.current;
+
+  // progress
+  const pct = (idx / total) * 100;
+  document.getElementById('prog_' + id).style.width = pct + '%';
+  document.getElementById('progtext_' + id).textContent = 'Întrebarea ' + (idx + 1) + ' din ' + total;
+
+  const body = document.getElementById('qbody_' + id);
+  body.innerHTML = `
+    <div class="question-card" id="qcard_${id}">
+      <h3>${idx + 1}. ${q.q}</h3>
+      <div class="options">
+        ${q.opts.map((opt, i) => `<button class="opt-btn" onclick="selectAnswer('${id}', ${i})">${opt}</button>`).join('')}
+      </div>
+      <div class="feedback-msg" id="fb_${id}"></div>
+    </div>
+    <div class="next-wrap">
+      <button class="btn-next" id="nextbtn_${id}" onclick="nextQuestion('${id}')">${idx + 1 < total ? 'Următoarea →' : 'Vezi rezultatul'}</button>
+    </div>
+  `;
+}
+
+function selectAnswer(id, chosen) {
+  const state = quizState[id];
+  const q = quizData[id][state.current];
+  const buttons = document.querySelectorAll(`#qbody_${id} .opt-btn`);
+
+  buttons.forEach(b => b.disabled = true);
+  buttons[q.ans].classList.add('correct');
+
+  const fb = document.getElementById('fb_' + id);
+  if (chosen === q.ans) {
+    state.score++;
+    buttons[chosen].classList.add('correct');
+    fb.className = 'feedback-msg correct';
+    fb.textContent = '✓ Corect! ' + q.exp;
+  } else {
+    buttons[chosen].classList.add('wrong');
+    fb.className = 'feedback-msg wrong';
+    fb.textContent = '✗ Greșit. ' + q.exp;
+  }
+
+  document.getElementById('nextbtn_' + id).style.display = 'inline-block';
+}
+
+function nextQuestion(id) {
+  const state = quizState[id];
+  state.current++;
+  if (state.current >= quizData[id].length) {
+    showResult(id);
+  } else {
+    renderQuestion(id);
+  }
+}
+
+function showResult(id) {
+  const state = quizState[id];
+  const score = state.score;
+  const total = quizData[id].length;
+
+  document.getElementById('qbody_' + id).innerHTML = '';
+  document.getElementById('prog_' + id).style.width = '100%';
+  document.getElementById('progtext_' + id).textContent = 'Quiz finalizat!';
+
+  const result = document.getElementById('result_' + id);
+  result.style.display = 'block';
+  document.getElementById('scorenum_' + id).textContent = score;
+
+  let msg = '';
+  if (score === 10) msg = '🏆 Perfect! Cunoști foarte bine această temă!';
+  else if (score >= 8) msg = '🌟 Excelent! Ai răspuns corect la ' + score + ' din 10 întrebări.';
+  else if (score >= 6) msg = '👍 Bine! Ai răspuns corect la ' + score + ' din 10. Mai studiază puțin.';
+  else if (score >= 4) msg = '📚 ' + score + ' din 10. Recitește materialul și mai încearcă o dată!';
+  else msg = '💪 ' + score + ' din 10. Nu te descuraja — recitește tema și încearcă din nou!';
+
+  document.getElementById('scoremsg_' + id).textContent = msg;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
